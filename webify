@@ -1,0 +1,51 @@
+git clone https://github.com/builtbyV/ai-website-builder.git
+cd ai-website-builder
+bash setup.sh
+npm run dev
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Webify AI Builder</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#121212; color:white; padding:20px; }
+    textarea { width:100%; height:80px; margin-bottom:10px; }
+    iframe { width:100%; height:500px; border:1px solid #444; margin-top:20px; }
+    button { padding:10px 20px; background:#3b82f6; border:none; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h1>Webify — AI Website Builder</h1>
+  <textarea id="prompt" placeholder="Describe your website..."></textarea>
+  <button onclick="generateSite()">Generate</button>
+  <div id="preview"></div>
+
+  <script>
+    async function generateSite() {
+      const text = document.getElementById("prompt").value;
+      const response = await fetch("/api/generate", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({prompt:text})
+      });
+      const data = await response.json();
+      document.getElementById("preview").innerHTML = `<iframe srcdoc="${data.html}"></iframe>`;
+    }
+  </script>
+</body>
+</html>
+import OpenAI from "openai";
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+export default async function handler(req, res) {
+  const { prompt } = req.body;
+  const completion = await openai.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages:[
+      {role:"system", content:"Generate a full HTML5 website based on the user prompt."},
+      {role:"user", content: prompt}
+    ]
+  });
+  res.status(200).json({ html: completion.choices[0].message.content });
+}
+https://yourusername.github.io/webify
+https://webify.vercel.app
